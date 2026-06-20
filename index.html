@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HireTrack</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 210px;
+      flex-shrink: 0;
+      background: #13161f;
+      border-right: 1px solid #2d3148;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 12px 16px;
+    }
+
+    .sidebar-logo { padding: 4px 10px 24px; }
+    .sidebar-logo h1 { font-size: 16px; font-weight: 700; color: #fff; }
+    .sidebar-logo span { font-size: 11px; color: #64748b; }
+
+    .nav-section-label {
+      font-size: 10px; font-weight: 700; color: #4a5568;
+      text-transform: uppercase; letter-spacing: .07em;
+      padding: 0 10px; margin: 8px 0 4px;
+    }
+
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 8px; border: none;
+      background: transparent; color: #64748b;
+      font-size: 13px; font-weight: 500;
+      cursor: pointer; text-align: left; width: 100%;
+      transition: background .15s, color .15s;
+    }
+    .nav-btn:hover { background: #1e2235; color: #e2e8f0; }
+    .nav-btn.active { background: #1e2a4a; color: #60a5fa; }
+    .nav-btn .nav-icon { font-size: 15px; width: 20px; text-align: center; }
+    .nav-btn .nav-label { flex: 1; }
+    .nav-btn .nav-count {
+      font-size: 11px; background: #2d3148; color: #94a3b8;
+      padding: 1px 7px; border-radius: 99px; min-width: 22px; text-align: center;
+    }
+    .nav-btn.active .nav-count { background: #1e3a5f; color: #60a5fa; }
+    .nav-btn.ai-btn.active { background: #1a1e35; color: #a78bfa; }
+    .nav-btn.ai-btn:hover { color: #a78bfa; }
+
+    .sidebar-spacer { flex: 1; }
+
+    /* ── Main ── */
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    .tab-view { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+    .tab-view.active { display: flex; }
+
+    /* ── Top bar ── */
+    .topbar {
+      padding: 14px 20px 12px;
+      border-bottom: 1px solid #2d3148;
+      background: #13161f;
+      flex-shrink: 0;
+    }
+    .topbar h2 { font-size: 15px; font-weight: 600; color: #e2e8f0; margin-bottom: 12px; }
+    .topbar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .search-input {
+      flex: 1; min-width: 160px;
+      background: #0f1117; border: 1px solid #2d3148; border-radius: 8px;
+      color: #e2e8f0; font-size: 13px; padding: 8px 12px;
+      outline: none; transition: border-color .15s; font-family: inherit;
+    }
+    .search-input:focus { border-color: #4c6ef5; }
+    .search-input::placeholder { color: #4a5568; }
+
+    .filter-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .filter-label { font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .filter-divider { width: 1px; height: 20px; background: #2d3148; }
+
+    .chip {
+      padding: 5px 12px; border-radius: 99px; border: 1px solid #2d3148;
+      background: transparent; color: #94a3b8; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all .15s; font-family: inherit;
+    }
+    .chip:hover { border-color: #4c6ef5; color: #e2e8f0; }
+    .chip.active { border-color: #4c6ef5; background: #1e2a4a; color: #60a5fa; }
+
+    .btn-add {
+      display: flex; align-items: center; gap: 6px;
+      background: #3b5bdb; color: #fff; border: none; border-radius: 7px;
+      padding: 8px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background .15s; white-space: nowrap; flex-shrink: 0;
+    }
+    .btn-add:hover { background: #4c6ef5; }
+
+    /* ── Job list ── */
+    .job-list { flex: 1; overflow-y: auto; padding: 16px 20px; }
+
+    /* ── Status filter bar ── */
+    .status-bar {
+      display: flex; gap: 6px; padding: 10px 20px;
+      border-bottom: 1px solid #2d3148; background: #0f1117;
+      flex-wrap: wrap; flex-shrink: 0; align-items: center;
+    }
+
+    /* ── Job Cards ── */
+    .job-card {
+      background: #1a1d27; border: 1px solid #2d3148; border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 10px;
+      cursor: pointer; transition: border-color .15s, background .15s;
+    }
+    .job-card:hover { border-color: #4c6ef5; background: #1e2235; }
+    .job-card.static { cursor: default; }
+    .job-card.static:hover { border-color: #2d3148; background: #1a1d27; }
+    .job-card.result-card { cursor: default; }
+    .job-card.result-card:hover { border-color: #2d3148; background: #1a1d27; }
+
+    .job-card .company { font-size: 14px; font-weight: 600; color: #e2e8f0; }
+    .job-card .role    { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .job-card .location { font-size: 11px; color: #64748b; margin-top: 5px; }
+    .card-meta { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 500; }
+    .tag-remote  { background: #0d2d1f; color: #4ade80; }
+    .tag-onsite  { background: #1e1a2e; color: #a78bfa; }
+    .tag-hybrid  { background: #1a2535; color: #60a5fa; }
+    .tag-link    { background: transparent; border: 1px solid #2d3148; color: #60a5fa; cursor: pointer; }
+    .tag-link:hover { border-color: #60a5fa; }
+    .tag-salary  { background: #1e2d1e; color: #4ade80; }
+
+    .status-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
+    .status-applied   { background: #1e3a5f; color: #60a5fa; }
+    .status-screening { background: #1a2d1a; color: #4ade80; }
+    .status-interview { background: #2d1e1e; color: #f97316; }
+    .status-offer     { background: #0d2d1a; color: #34d399; }
+    .status-rejected  { background: #2d1e1e; color: #f87171; }
+    .status-ghosted   { background: #2d2b1e; color: #fbbf24; }
+
+    .notes-preview {
+      font-size: 11px; color: #64748b; margin-top: 6px;
+      font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .card-actions { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+    .btn-sm {
+      font-size: 11px; padding: 4px 10px; border-radius: 5px;
+      border: 1px solid #2d3148; background: #13161f; color: #94a3b8;
+      cursor: pointer; transition: all .15s; font-family: inherit;
+    }
+    .btn-sm:hover { border-color: #4c6ef5; color: #fff; }
+    .btn-sm.added { border-color: #4ade80; color: #4ade80; cursor: default; }
+
+    /* ── Empty / info states ── */
+    .empty { text-align: center; padding: 60px 24px; color: #64748b; font-size: 13px; }
+    .empty .icon { font-size: 36px; margin-bottom: 12px; }
+
+    /* ── AI Search Tab ── */
+    .ai-search-body {
+      flex: 1; overflow-y: auto; padding: 24px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+
+    /* Settings card */
+    .settings-card {
+      background: #13161f; border: 1px solid #2d3148; border-radius: 12px; overflow: hidden;
+    }
+    .settings-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px; cursor: pointer; user-select: none;
+    }
+    .settings-header:hover { background: #1a1d27; }
+    .settings-title { font-size: 13px; font-weight: 600; color: #94a3b8; display: flex; align-items: center; gap: 8px; }
+    .settings-toggle { font-size: 12px; color: #4a5568; transition: transform .2s; }
+    .settings-toggle.open { transform: rotate(180deg); }
+    .settings-body { padding: 0 18px 18px; display: none; }
+    .settings-body.open { display: block; }
+    .settings-hint { font-size: 11px; color: #4a5568; margin-top: 6px; }
+    .settings-hint a { color: #60a5fa; cursor: pointer; text-decoration: none; }
+    .settings-hint a:hover { text-decoration: underline; }
+
+    /* Search form */
+    .search-card {
+      background: #13161f; border: 1px solid #2d3148; border-radius: 12px; padding: 20px;
+    }
+    .search-card h3 { font-size: 14px; font-weight: 600; color: #e2e8f0; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .form-grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-field label { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: .04em; }
+    .form-field input, .form-field select {
+      background: #0f1117; border: 1px solid #2d3148; border-radius: 8px;
+      color: #e2e8f0; font-size: 13px; padding: 9px 12px;
+      outline: none; transition: border-color .15s; font-family: inherit; width: 100%;
+    }
+    .form-field input:focus, .form-field select:focus { border-color: #4c6ef5; }
+    .form-field input::placeholder { color: #4a5568; }
+    .form-field select option { background: #1a1d27; }
+
+    .btn-search {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(135deg, #4c6ef5, #7c3aed);
+      color: #fff; border: none; border-radius: 8px;
+      padding: 11px 24px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: opacity .15s; width: 100%;
+      font-family: inherit;
+    }
+    .btn-search:hover { opacity: .9; }
+    .btn-search:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* Loading */
+    .loading-state {
+      display: none; text-align: center; padding: 48px;
+      background: #13161f; border: 1px solid #2d3148; border-radius: 12px;
+    }
+    .loading-state.visible { display: block; }
+    .spinner {
+      width: 36px; height: 36px; border: 3px solid #2d3148;
+      border-top-color: #4c6ef5; border-radius: 50%;
+      animation: spin .8s linear infinite; margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-state p { color: #94a3b8; font-size: 13px; }
+    .loading-state .sub { color: #4a5568; font-size: 12px; margin-top: 6px; }
+
+    /* Error */
+    .error-state {
+      display: none; background: #2d1e1e; border: 1px solid #7f1d1d;
+      border-radius: 10px; padding: 16px 18px; font-size: 13px; color: #f87171;
+    }
+    .error-state.visible { display: block; }
+
+    /* Results */
+    .results-section { display: none; flex-direction: column; gap: 12px; }
+    .results-section.visible { display: flex; }
+    .results-header {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .results-header h3 { font-size: 14px; font-weight: 600; color: #e2e8f0; }
+    .results-header span { font-size: 12px; color: #64748b; }
+    .btn-add-all {
+      font-size: 12px; padding: 5px 12px; border-radius: 6px;
+      border: 1px solid #3b5bdb; color: #60a5fa; background: transparent;
+      cursor: pointer; transition: all .15s; font-family: inherit;
+    }
+    .btn-add-all:hover { background: #1e2a4a; }
+
+    /* ── Modals ── */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.65); z-index: 100;
+      align-items: center; justify-content: center;
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      background: #1a1d27; border: 1px solid #2d3148; border-radius: 14px;
+      padding: 24px; width: 460px; max-width: 95vw;
+      max-height: 85vh; overflow-y: auto;
+    }
+    .modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .modal .subtitle { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block; font-size: 11px; font-weight: 600;
+      color: #94a3b8; margin-bottom: 6px;
+      text-transform: uppercase; letter-spacing: .04em;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%; background: #13161f; border: 1px solid #2d3148; border-radius: 8px;
+      color: #e2e8f0; font-size: 13px; padding: 9px 12px;
+      outline: none; transition: border-color .15s; font-family: inherit;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #4c6ef5; }
+    .field select option { background: #1a1d27; }
+    .field textarea { resize: vertical; min-height: 70px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
+
+    .btn-primary {
+      background: #3b5bdb; color: #fff; border: none; border-radius: 7px;
+      padding: 9px 18px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background .15s; font-family: inherit;
+    }
+    .btn-primary:hover { background: #4c6ef5; }
+    .btn-secondary {
+      background: transparent; color: #94a3b8; border: 1px solid #2d3148;
+      border-radius: 7px; padding: 9px 18px; font-size: 13px;
+      cursor: pointer; transition: all .15s; font-family: inherit;
+    }
+    .btn-secondary:hover { border-color: #94a3b8; color: #fff; }
+    .btn-danger {
+      background: transparent; color: #f87171; border: 1px solid #f87171;
+      border-radius: 7px; padding: 9px 18px; font-size: 13px;
+      cursor: pointer; font-family: inherit;
+    }
+
+    .action-choices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .action-btn {
+      background: #13161f; border: 1px solid #2d3148; border-radius: 9px;
+      padding: 12px 16px; cursor: pointer; text-align: left;
+      transition: all .15s; color: #e2e8f0; font-family: inherit; width: 100%;
+    }
+    .action-btn:hover { border-color: #4c6ef5; background: #1e2235; }
+    .action-btn.green:hover { border-color: #4ade80; }
+    .action-btn.red:hover   { border-color: #f87171; }
+    .action-btn .a-title { font-size: 14px; font-weight: 600; }
+    .action-btn .a-desc  { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+    /* Benefit chips */
+    .benefit-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .benefit-chip {
+      padding: 4px 10px; border-radius: 99px; border: 1px solid #2d3148;
+      background: transparent; color: #64748b; font-size: 11px; font-weight: 500;
+      cursor: pointer; transition: all .15s; font-family: inherit;
+    }
+    .benefit-chip:hover { border-color: #4c6ef5; color: #e2e8f0; }
+    .benefit-chip.active { border-color: #4ade80; background: #0d2d1f; color: #4ade80; }
+
+    /* Provider toggle buttons */
+    .provider-btn {
+      flex: 1; padding: 8px 12px; border-radius: 7px;
+      border: 1px solid #2d3148; background: transparent;
+      color: #64748b; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all .15s; font-family: inherit;
+    }
+    .provider-btn:hover { border-color: #4c6ef5; color: #e2e8f0; }
+    .provider-btn.active { border-color: #4c6ef5; background: #1e2a4a; color: #60a5fa; }
+
+    /* Ollama setup steps */
+    .setup-steps {
+      background: #0f1117; border: 1px solid #2d3148; border-radius: 8px;
+      padding: 12px 14px; font-size: 12px; color: #64748b; line-height: 1.7;
+    }
+    .setup-title { font-weight: 600; color: #94a3b8; margin-bottom: 4px; }
+    .setup-steps a { color: #60a5fa; cursor: pointer; }
+    .setup-steps a:hover { text-decoration: underline; }
+    .setup-steps code {
+      background: #1a1d27; padding: 1px 6px; border-radius: 4px;
+      font-family: 'SF Mono', monospace; color: #a78bfa; font-size: 11px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2d3148; border-radius: 3px; }
+
+    /* ── Platforms tab ── */
+    .platform-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .platform-desc {
+      font-size: 13px; color: #64748b; margin-bottom: 20px; line-height: 1.6;
+      max-width: 600px;
+    }
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .platform-card {
+      background: #13161f;
+      border: 1px solid #2d3148;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .platform-card.connected { border-color: #22c55e40; background: #0d1f17; }
+    .platform-info { display: flex; align-items: center; gap: 12px; }
+    .platform-logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; color: white; flex-shrink: 0;
+    }
+    .platform-name { font-size: 14px; font-weight: 600; color: #e2e8f0; }
+    .platform-status { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .platform-status.ok { color: #22c55e; }
+    .platform-connect-btn {
+      padding: 7px 14px; border-radius: 8px; border: 1px solid #4c6ef5;
+      background: transparent; color: #60a5fa; font-size: 12px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: background .15s;
+    }
+    .platform-connect-btn:hover { background: #1e2a4a; }
+    .platform-connect-btn.disconnect { border-color: #ef444460; color: #f87171; }
+    .platform-connect-btn.disconnect:hover { background: #1f0f0f; }
+    .platform-connect-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .platform-note {
+      font-size: 12px; color: #4a5568; background: #0f1117;
+      border: 1px solid #2d3148; border-radius: 8px; padding: 12px 14px;
+      line-height: 1.6; max-width: 600px;
+    }
+    .platform-note strong { color: #64748b; }
+    .platform-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; background: #1a3a28; color: #22c55e;
+      border: 1px solid #22c55e40; border-radius: 99px; padding: 2px 8px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ Sidebar ══ -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <h1>🔍 FTS</h1>
+    <span>HireTrack</span>
+  </div>
+
+  <div class="nav-section-label">My Jobs</div>
+
+  <button class="nav-btn active" id="nav-available" onclick="switchTab('available')">
+    <span class="nav-icon">📋</span>
+    <span class="nav-label">Available</span>
+    <span class="nav-count" id="count-available">0</span>
+  </button>
+
+  <button class="nav-btn" id="nav-applied" onclick="switchTab('applied')">
+    <span class="nav-icon">📨</span>
+    <span class="nav-label">Applied</span>
+    <span class="nav-count" id="count-applied">0</span>
+  </button>
+
+  <div class="nav-section-label" style="margin-top:12px;">Tools</div>
+
+  <button class="nav-btn ai-btn" id="nav-search" onclick="switchTab('search')">
+    <span class="nav-icon">✨</span>
+    <span class="nav-label">AI Job Search</span>
+  </button>
+
+  <button class="nav-btn" id="nav-platforms" onclick="switchTab('platforms')">
+    <span class="nav-icon">🔗</span>
+    <span class="nav-label">Platforms</span>
+    <span class="nav-count" id="count-platforms">0</span>
+  </button>
+
+  <div class="sidebar-spacer"></div>
+</div>
+
+<!-- ══ Main ══ -->
+<div class="main">
+
+  <!-- ─── Available Jobs ─── -->
+  <div class="tab-view active" id="tab-available">
+    <div class="topbar">
+      <h2>Available Jobs</h2>
+      <div class="topbar-row">
+        <input class="search-input" id="search-input" type="text"
+               placeholder="Search company or role..." oninput="renderAvailable()" />
+        <div class="filter-divider"></div>
+        <div class="filter-group">
+          <span class="filter-label">Type</span>
+          <button class="chip active" data-filter="worktype" data-value="all"    onclick="setFilter('worktype','all',this)">All</button>
+          <button class="chip"        data-filter="worktype" data-value="remote"  onclick="setFilter('worktype','remote',this)">Remote</button>
+          <button class="chip"        data-filter="worktype" data-value="hybrid"  onclick="setFilter('worktype','hybrid',this)">Hybrid</button>
+          <button class="chip"        data-filter="worktype" data-value="onsite"  onclick="setFilter('worktype','onsite',this)">On-site</button>
+        </div>
+        <div class="filter-divider"></div>
+        <div class="filter-group">
+          <span class="filter-label">Sort</span>
+          <button class="chip active" data-filter="sort" data-value="newest" onclick="setFilter('sort','newest',this)">Newest</button>
+          <button class="chip"        data-filter="sort" data-value="oldest" onclick="setFilter('sort','oldest',this)">Oldest</button>
+          <button class="chip"        data-filter="sort" data-value="alpha"  onclick="setFilter('sort','alpha',this)">A–Z</button>
+        </div>
+        <div class="filter-divider"></div>
+        <button class="btn-add" onclick="openAddJobModal()">+ Add Job</button>
+      </div>
+    </div>
+    <div class="job-list" id="available-list"></div>
+  </div>
+
+  <!-- ─── Applied ─── -->
+  <div class="tab-view" id="tab-applied">
+    <div class="topbar">
+      <h2>Applied Jobs</h2>
+      <div class="topbar-row">
+        <input class="search-input" id="applied-search" type="text"
+               placeholder="Search company or role..." oninput="renderApplied()" />
+      </div>
+    </div>
+    <div class="status-bar">
+      <span class="filter-label" style="align-self:center;margin-right:4px;">Status</span>
+      <button class="chip active" data-filter="status" data-value="all"       onclick="setFilter('status','all',this)">All</button>
+      <button class="chip"        data-filter="status" data-value="applied"   onclick="setFilter('status','applied',this)">Applied</button>
+      <button class="chip"        data-filter="status" data-value="screening" onclick="setFilter('status','screening',this)">Phone Screen</button>
+      <button class="chip"        data-filter="status" data-value="interview" onclick="setFilter('status','interview',this)">Interview</button>
+      <button class="chip"        data-filter="status" data-value="offer"     onclick="setFilter('status','offer',this)">Offer</button>
+      <button class="chip"        data-filter="status" data-value="rejected"  onclick="setFilter('status','rejected',this)">Rejected</button>
+      <button class="chip"        data-filter="status" data-value="ghosted"   onclick="setFilter('status','ghosted',this)">Ghosted</button>
+    </div>
+    <div class="job-list" id="applied-list"></div>
+  </div>
+
+  <!-- ─── AI Job Search ─── -->
+  <div class="tab-view" id="tab-search">
+    <div class="topbar" style="padding-bottom:14px;">
+      <h2 style="margin-bottom:0;">✨ AI Job Search</h2>
+    </div>
+
+    <div class="ai-search-body">
+
+      <!-- Settings -->
+      <div class="settings-card">
+        <div class="settings-header" onclick="toggleSettings()">
+          <span class="settings-title">⚙️ Settings</span>
+          <span class="settings-toggle" id="settings-toggle">▼</span>
+        </div>
+        <div class="settings-body" id="settings-body">
+
+          <!-- Provider toggle -->
+          <div class="form-field" style="margin-bottom:16px;">
+            <label>AI Provider</label>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <button class="provider-btn active" id="btn-anthropic" onclick="setProvider('anthropic')">
+                ☁️ Anthropic (API)
+              </button>
+              <button class="provider-btn" id="btn-ollama" onclick="setProvider('ollama')">
+                🖥 Ollama (Local · Free)
+              </button>
+            </div>
+          </div>
+
+          <!-- Anthropic settings -->
+          <div id="anthropic-settings">
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div class="form-field">
+                <label>API Key</label>
+                <input id="api-key-input" type="password" placeholder="sk-ant-..." oninput="saveSettings()" />
+              </div>
+              <div class="form-field">
+                <label>Model</label>
+                <select id="anthropic-model" onchange="saveSettings()">
+                  <option value="claude-haiku-4-5-20251001">Haiku — cheapest (~$0.05–0.15/search)</option>
+                  <option value="claude-sonnet-4-6">Sonnet — better results (~$2–4/search)</option>
+                </select>
+              </div>
+            </div>
+            <p class="settings-hint">
+              Get your key at <a onclick="openExtURL('https://console.anthropic.com/settings/keys')">console.anthropic.com</a> · Keys are stored locally only.
+            </p>
+          </div>
+
+          <!-- Ollama settings -->
+          <div id="ollama-settings" style="display:none;">
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div class="form-field">
+                <label>Model name</label>
+                <input id="ollama-model" type="text" placeholder="llama3.2" oninput="saveSettings()" />
+              </div>
+              <div class="form-field">
+                <label>Brave Search API Key</label>
+                <input id="brave-key-input" type="password" placeholder="BSA..." oninput="saveSettings()" />
+              </div>
+            </div>
+            <div class="setup-steps">
+              <p class="setup-title">Setup (one-time):</p>
+              <p>1. Install Ollama: <a onclick="openExtURL('https://ollama.com/download')">ollama.com/download</a></p>
+              <p>2. Pull a model: <code>ollama pull llama3.2</code></p>
+              <p>3. Get a free Brave Search key (2,000/mo): <a onclick="openExtURL('https://brave.com/search/api/')">brave.com/search/api</a></p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Search form -->
+      <div class="search-card">
+        <h3>🔎 Find Open Roles</h3>
+
+        <!-- Row 1: core -->
+        <div class="form-grid-3" style="margin-bottom:12px;">
+          <div class="form-field">
+            <label>Job Type <span style="color:#f87171">*</span></label>
+            <input id="s-jobtype" type="text" placeholder="e.g. Software Engineer, Frontend Dev" />
+          </div>
+          <div class="form-field">
+            <label>Location</label>
+            <input id="s-location" type="text" placeholder="e.g. Austin, TX or Remote" />
+          </div>
+          <div class="form-field">
+            <label>Pay Range</label>
+            <input id="s-pay" type="text" placeholder="e.g. $120k–$160k" />
+          </div>
+        </div>
+
+        <!-- Row 2: level / type / date -->
+        <div class="form-grid-3" style="margin-bottom:12px;">
+          <div class="form-field">
+            <label>Experience Level</label>
+            <select id="s-level">
+              <option value="">Any level</option>
+              <option value="entry-level">Entry-level / Junior</option>
+              <option value="mid-level">Mid-level</option>
+              <option value="senior">Senior</option>
+              <option value="staff or principal">Staff / Principal</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Employment Type</label>
+            <select id="s-emptype">
+              <option value="">Any type</option>
+              <option value="full-time">Full-time</option>
+              <option value="part-time">Part-time</option>
+              <option value="contract">Contract</option>
+              <option value="internship">Internship</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Date Posted</label>
+            <select id="s-date">
+              <option value="">Any time</option>
+              <option value="past 24 hours">Last 24 hours</option>
+              <option value="past week">Last week</option>
+              <option value="past month">Last month</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 3: tech stack + benefits -->
+        <div class="form-grid" style="margin-bottom:16px;">
+          <div class="form-field">
+            <label>Tech Stack / Skills</label>
+            <input id="s-stack" type="text" placeholder="e.g. React, TypeScript, Node.js, AWS" />
+          </div>
+          <div class="form-field">
+            <label>Benefits</label>
+            <div class="benefit-chips" id="benefit-chips">
+              <button class="benefit-chip" data-val="equity" onclick="toggleBenefit(this)">Equity</button>
+              <button class="benefit-chip" data-val="401k"   onclick="toggleBenefit(this)">401k</button>
+              <button class="benefit-chip" data-val="health insurance" onclick="toggleBenefit(this)">Health</button>
+              <button class="benefit-chip" data-val="dental and vision" onclick="toggleBenefit(this)">Dental/Vision</button>
+              <button class="benefit-chip" data-val="unlimited PTO" onclick="toggleBenefit(this)">Unlimited PTO</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-search" id="search-btn" onclick="runSearch()">
+          ✨ Search
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-state" id="loading-state">
+        <div class="spinner"></div>
+        <p id="loading-msg">Searching for open roles...</p>
+        <p class="sub" id="loading-sub">This usually takes 15–30 seconds</p>
+      </div>
+
+      <!-- Error -->
+      <div class="error-state" id="error-state"></div>
+
+      <!-- Results -->
+      <div class="results-section" id="results-section">
+        <div class="results-header">
+          <h3 id="results-title">Results</h3>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="results-sub"></span>
+            <button class="btn-add-all" onclick="addAllResults()">+ Add All to List</button>
+          </div>
+        </div>
+        <div id="results-list"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── Platforms ─── -->
+  <div class="tab-view" id="tab-platforms">
+    <div class="topbar" style="padding-bottom:14px;">
+      <h2 style="margin-bottom:0;">🔗 Connected Platforms</h2>
+    </div>
+    <div class="platform-body">
+      <p class="platform-desc">
+        Log in to job boards once and HireTrack will search them directly using your account —
+        you'll see more listings and salary data that's hidden from anonymous visitors.
+        When platforms are connected, AI search uses them instead of generic web search.
+      </p>
+
+      <div class="platform-grid">
+        <div class="platform-card" id="pcard-linkedin">
+          <div class="platform-info">
+            <div class="platform-logo" style="background:#0077B5;">in</div>
+            <div>
+              <div class="platform-name">LinkedIn</div>
+              <div class="platform-status" id="pstatus-linkedin">Not connected</div>
+            </div>
+          </div>
+          <button class="platform-connect-btn" id="pbtn-linkedin" onclick="togglePlatform('linkedin')">Connect</button>
+        </div>
+
+        <div class="platform-card" id="pcard-indeed">
+          <div class="platform-info">
+            <div class="platform-logo" style="background:#003A9B;">I</div>
+            <div>
+              <div class="platform-name">Indeed</div>
+              <div class="platform-status" id="pstatus-indeed">Not connected</div>
+            </div>
+          </div>
+          <button class="platform-connect-btn" id="pbtn-indeed" onclick="togglePlatform('indeed')">Connect</button>
+        </div>
+
+        <div class="platform-card" id="pcard-glassdoor">
+          <div class="platform-info">
+            <div class="platform-logo" style="background:#0CAA41;">G</div>
+            <div>
+              <div class="platform-name">Glassdoor</div>
+              <div class="platform-status" id="pstatus-glassdoor">Not connected</div>
+            </div>
+          </div>
+          <button class="platform-connect-btn" id="pbtn-glassdoor" onclick="togglePlatform('glassdoor')">Connect</button>
+        </div>
+
+        <div class="platform-card" id="pcard-dice">
+          <div class="platform-info">
+            <div class="platform-logo" style="background:#EB4B2A;">D</div>
+            <div>
+              <div class="platform-name">Dice</div>
+              <div class="platform-status" id="pstatus-dice">Not connected</div>
+            </div>
+          </div>
+          <button class="platform-connect-btn" id="pbtn-dice" onclick="togglePlatform('dice')">Connect</button>
+        </div>
+      </div>
+
+      <div class="platform-note">
+        <strong>How it works:</strong> Clicking Connect opens a login window for that platform.
+        Sign in normally — HireTrack saves your session locally (never shared).
+        When you run an AI search with platforms connected, HireTrack fetches job results
+        directly from those sites using your account, then Claude parses them into structured listings.
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .main -->
+
+<!-- ══ ADD JOB MODAL ══ -->
+<div class="overlay" id="add-modal">
+  <div class="modal">
+    <h3>Add a Job</h3>
+    <p class="subtitle">Add a role you're considering applying to.</p>
+    <div class="field"><label>Company</label><input id="add-company" type="text" placeholder="e.g. Stripe" /></div>
+    <div class="field"><label>Role / Title</label><input id="add-role" type="text" placeholder="e.g. Software Engineer II" /></div>
+    <div class="field-row">
+      <div class="field"><label>Location</label><input id="add-location" type="text" placeholder="e.g. San Francisco, CA" /></div>
+      <div class="field"><label>Work Type</label>
+        <select id="add-worktype">
+          <option value="remote">Remote</option>
+          <option value="hybrid">Hybrid</option>
+          <option value="onsite">On-site</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Job URL (optional)</label><input id="add-url" type="url" placeholder="https://..." /></div>
+    <div class="field"><label>Notes (optional)</label><textarea id="add-notes" placeholder="Anything worth noting..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('add-modal')">Cancel</button>
+      <button class="btn-primary"   onclick="addJob()">Add Job</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ACTION MODAL ══ -->
+<div class="overlay" id="action-modal">
+  <div class="modal">
+    <h3 id="action-company">Company</h3>
+    <p class="subtitle" id="action-role">Role</p>
+    <div class="action-choices">
+      <button class="action-btn green" onclick="chooseAction('applied')">
+        <div class="a-title">✅ Applied</div>
+        <div class="a-desc">I submitted an application for this role</div>
+      </button>
+      <button class="action-btn red" onclick="chooseAction('skipped')">
+        <div class="a-title">⏭ Not Applying</div>
+        <div class="a-desc">Decided to pass on this one</div>
+      </button>
+      <button class="action-btn" onclick="chooseAction('delete')">
+        <div class="a-title">🗑 Remove</div>
+        <div class="a-desc">Remove from the list entirely</div>
+      </button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="action-view-btn" onclick="openActiveJobURL()">🔗 View Listing</button>
+      <button class="btn-secondary" onclick="closeModal('action-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SKIP REASON MODAL ══ -->
+<div class="overlay" id="skip-modal">
+  <div class="modal">
+    <h3>Why are you passing?</h3>
+    <p class="subtitle" id="skip-subtitle"></p>
+    <div class="field"><label>Reason</label>
+      <select id="skip-reason">
+        <option>Not interested in the role</option>
+        <option>Doesn't meet my requirements</option>
+        <option>Position closed / no longer available</option>
+        <option>Compensation too low</option>
+        <option>Poor culture fit</option>
+        <option>Location or remote policy issue</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field"><label>Notes (optional)</label><textarea id="skip-notes" placeholder="Anything else?"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('skip-modal')">Back</button>
+      <button class="btn-primary"   onclick="confirmSkip()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APPLIED DETAIL MODAL ══ -->
+<div class="overlay" id="applied-modal">
+  <div class="modal">
+    <h3 id="ap-company">Company</h3>
+    <p class="subtitle" id="ap-role">Role</p>
+    <div class="field"><label>Application Status</label>
+      <select id="ap-status">
+        <option value="applied">Applied</option>
+        <option value="screening">Phone Screen</option>
+        <option value="interview">Interview</option>
+        <option value="offer">Offer 🎉</option>
+        <option value="rejected">Rejected</option>
+        <option value="ghosted">Ghosted</option>
+      </select>
+    </div>
+    <div class="field"><label>Date Applied</label><input id="ap-date" type="date" /></div>
+    <div class="field"><label>Notes</label><textarea id="ap-notes" placeholder="Recruiter contact, interview stages, feedback..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-danger"    onclick="removeApplied()">Remove</button>
+      <button class="btn-secondary" onclick="closeModal('applied-modal')">Cancel</button>
+      <button class="btn-primary"   onclick="saveApplied()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── State ─────────────────────────────────────────────────────────────────
+  let state = { available: [], applied: [] }
+  let activeJobId   = null
+  let editAppliedId = null
+  let searchResults = []
+  let addedResultIds = new Set()
+
+  const filters = { worktype: 'all', sort: 'newest', status: 'all' }
+
+  // ── Persistence ───────────────────────────────────────────────────────────
+  function save() { localStorage.setItem('fts-data', JSON.stringify(state)) }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem('fts-data')
+      if (raw) state = JSON.parse(raw)
+    } catch(e) {}
+    // Restore settings
+    const key        = localStorage.getItem('fts-api-key');        if (key)   document.getElementById('api-key-input').value     = key
+    const aModel     = localStorage.getItem('fts-anthropic-model'); if (aModel) document.getElementById('anthropic-model').value   = aModel
+    const oModel     = localStorage.getItem('fts-ollama-model');    if (oModel) document.getElementById('ollama-model').value      = oModel
+    const braveKey   = localStorage.getItem('fts-brave-key');       if (braveKey) document.getElementById('brave-key-input').value = braveKey
+    const savedProv  = localStorage.getItem('fts-provider') || 'anthropic'
+    setProvider(savedProv)
+    render()
+    initPlatforms()
+  }
+
+  let currentProvider = 'anthropic'
+
+  function setProvider(p) {
+    currentProvider = p
+    document.getElementById('anthropic-settings').style.display = p === 'anthropic' ? 'block' : 'none'
+    document.getElementById('ollama-settings').style.display    = p === 'ollama'    ? 'block' : 'none'
+    document.getElementById('btn-anthropic').classList.toggle('active', p === 'anthropic')
+    document.getElementById('btn-ollama').classList.toggle('active', p === 'ollama')
+    localStorage.setItem('fts-provider', p)
+  }
+
+  function saveSettings() {
+    localStorage.setItem('fts-api-key',        document.getElementById('api-key-input').value)
+    localStorage.setItem('fts-anthropic-model', document.getElementById('anthropic-model').value)
+    localStorage.setItem('fts-ollama-model',    document.getElementById('ollama-model').value)
+    localStorage.setItem('fts-brave-key',       document.getElementById('brave-key-input').value)
+  }
+
+  // keep old alias working
+  function saveApiKey() { saveSettings() }
+
+  // ── Platform connections ──────────────────────────────────────────────────
+  let platformAuth = { linkedin: false, indeed: false, glassdoor: false, dice: false }
+
+  async function initPlatforms() {
+    if (!window.electronAPI?.checkPlatformAuth) return
+    try {
+      platformAuth = await window.electronAPI.checkPlatformAuth()
+      updatePlatformUI(platformAuth)
+    } catch(e) {}
+  }
+
+  function updatePlatformUI(auth) {
+    const platforms = ['linkedin', 'indeed', 'glassdoor', 'dice']
+    let count = 0
+    platforms.forEach(id => {
+      const connected = !!auth[id]
+      if (connected) count++
+      const card   = document.getElementById('pcard-' + id)
+      const status = document.getElementById('pstatus-' + id)
+      const btn    = document.getElementById('pbtn-' + id)
+      if (!card) return
+      card.classList.toggle('connected', connected)
+      status.textContent = connected ? '✓ Connected' : 'Not connected'
+      status.className   = 'platform-status' + (connected ? ' ok' : '')
+      btn.textContent    = connected ? 'Disconnect' : 'Connect'
+      btn.className      = 'platform-connect-btn' + (connected ? ' disconnect' : '')
+    })
+    document.getElementById('count-platforms').textContent = count
+  }
+
+  async function togglePlatform(id) {
+    const btn = document.getElementById('pbtn-' + id)
+    const isConnected = platformAuth[id]
+    btn.disabled = true
+    btn.textContent = isConnected ? 'Disconnecting…' : 'Opening…'
+
+    try {
+      let result
+      if (isConnected) {
+        result = await window.electronAPI.disconnectPlatform(id)
+      } else {
+        result = await window.electronAPI.openPlatform(id)
+      }
+      if (result?.auth) {
+        platformAuth = result.auth
+        updatePlatformUI(platformAuth)
+      }
+    } catch(e) {
+      console.error('Platform toggle error:', e)
+    }
+    btn.disabled = false
+  }
+
+  function getConnectedPlatforms() {
+    return Object.entries(platformAuth).filter(([,v]) => v).map(([k]) => k)
+  }
+
+  // ── Tab switching ─────────────────────────────────────────────────────────
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'))
+    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'))
+    document.getElementById('tab-' + tab).classList.add('active')
+    document.getElementById('nav-' + tab).classList.add('active')
+  }
+
+  // ── Filters ───────────────────────────────────────────────────────────────
+  function setFilter(type, value, btn) {
+    filters[type] = value
+    document.querySelectorAll(`[data-filter="${type}"]`).forEach(c => c.classList.remove('active'))
+    btn.classList.add('active')
+    if (type === 'status') renderApplied(); else renderAvailable()
+  }
+
+  // ── Settings toggle ───────────────────────────────────────────────────────
+  function toggleSettings() {
+    const body    = document.getElementById('settings-body')
+    const toggle  = document.getElementById('settings-toggle')
+    const isOpen  = body.classList.toggle('open')
+    toggle.classList.toggle('open', isOpen)
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────
+  function render() { renderAvailable(); renderApplied() }
+
+  function renderAvailable() {
+    const search = (document.getElementById('search-input')?.value || '').toLowerCase()
+    let jobs = state.available.filter(j => {
+      const matchType   = filters.worktype === 'all' || j.worktype === filters.worktype
+      const matchSearch = !search || j.company.toLowerCase().includes(search) ||
+                          j.role.toLowerCase().includes(search) ||
+                          (j.location||'').toLowerCase().includes(search)
+      return matchType && matchSearch
+    })
+
+    if (filters.sort === 'newest')      jobs = [...jobs].reverse()
+    else if (filters.sort === 'oldest') { /* already oldest first */ }
+    else if (filters.sort === 'alpha')  jobs = [...jobs].sort((a,b) => a.company.localeCompare(b.company))
+
+    document.getElementById('count-available').textContent = state.available.length
+    const list = document.getElementById('available-list')
+
+    if (!jobs.length) {
+      list.innerHTML = state.available.length
+        ? `<div class="empty"><div class="icon">🔎</div>No jobs match your filters.</div>`
+        : `<div class="empty"><div class="icon">📋</div>No jobs yet.<br>Hit <strong>+ Add Job</strong> or use <strong>✨ AI Job Search</strong>.</div>`
+      return
+    }
+
+    list.innerHTML = jobs.map(job => `
+      <div class="job-card" onclick="openActionModal('${job.id}')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div style="min-width:0">
+            <div class="company">${esc(job.company)}</div>
+            <div class="role">${esc(job.role)}</div>
+            ${job.location ? `<div class="location">📍 ${esc(job.location)}</div>` : ''}
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="tag tag-${job.worktype}">${cap(job.worktype)}</span>
+          ${job.salary && job.salary !== 'Not listed' ? `<span class="tag tag-salary">💰 ${esc(job.salary)}</span>` : ''}
+          ${job.url ? `<span class="tag tag-link" onclick="openURL(event,'${esc(job.url)}')">🔗 View Listing</span>` : ''}
+        </div>
+        ${job.notes ? `<div class="notes-preview">${esc(job.notes)}</div>` : ''}
+      </div>
+    `).join('')
+  }
+
+  function renderApplied() {
+    const search = (document.getElementById('applied-search')?.value || '').toLowerCase()
+    let jobs = state.applied.filter(j => {
+      const matchStatus = filters.status === 'all' || j.status === filters.status
+      const matchSearch = !search || j.company.toLowerCase().includes(search) ||
+                          j.role.toLowerCase().includes(search)
+      return matchStatus && matchSearch
+    })
+
+    document.getElementById('count-applied').textContent = state.applied.length
+    const list = document.getElementById('applied-list')
+
+    if (!jobs.length) {
+      list.innerHTML = state.applied.length
+        ? `<div class="empty"><div class="icon">🔎</div>No jobs match your filters.</div>`
+        : `<div class="empty"><div class="icon">📨</div>Jobs you apply to will appear here.</div>`
+      return
+    }
+
+    list.innerHTML = jobs.map(job => `
+      <div class="job-card static">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="min-width:0">
+            <div class="company">${esc(job.company)}</div>
+            <div class="role">${esc(job.role)}</div>
+            ${job.location ? `<div class="location">📍 ${esc(job.location)}</div>` : ''}
+          </div>
+          <span class="status-badge status-${job.status}">${statusLabel(job.status)}</span>
+        </div>
+        ${job.dateApplied ? `<div class="location" style="margin-top:6px;">🗓 Applied ${job.dateApplied}</div>` : ''}
+        ${job.notes ? `<div class="notes-preview">${esc(job.notes)}</div>` : ''}
+        <div class="card-actions">
+          <button class="btn-sm" onclick="openAppliedModal('${job.id}')">Edit</button>
+          ${job.url ? `<button class="btn-sm" onclick="openURL(event,'${esc(job.url)}')">🔗 View Job</button>` : ''}
+        </div>
+      </div>
+    `).join('')
+  }
+
+  function renderResults() {
+    const list = document.getElementById('results-list')
+    if (!searchResults.length) { list.innerHTML = ''; return }
+
+    list.innerHTML = searchResults.map((job, i) => {
+      const added = addedResultIds.has(i)
+      return `
+        <div class="job-card result-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div style="min-width:0">
+              <div class="company">${esc(job.company)}</div>
+              <div class="role">${esc(job.role)}</div>
+              ${job.location ? `<div class="location">📍 ${esc(job.location)}</div>` : ''}
+            </div>
+          </div>
+          <div class="card-meta">
+            <span class="tag tag-${job.worktype||'onsite'}">${cap(job.worktype||'onsite')}</span>
+            ${job.salary && job.salary !== 'Not listed' ? `<span class="tag tag-salary">💰 ${esc(job.salary)}</span>` : ''}
+            ${job.url ? `<span class="tag tag-link" onclick="openURL(event,'${esc(job.url)}')">🔗 View Listing</span>` : ''}
+          </div>
+          <div class="card-actions">
+            <button class="btn-sm ${added ? 'added' : ''}" onclick="addResultToList(${i}, this)" ${added ? 'disabled' : ''}>
+              ${added ? '✓ Added' : '+ Add to My List'}
+            </button>
+          </div>
+        </div>
+      `
+    }).join('')
+  }
+
+  // ── AI Search ─────────────────────────────────────────────────────────────
+  async function runSearch() {
+    const jobType  = document.getElementById('s-jobtype').value.trim()
+    const location = document.getElementById('s-location').value.trim()
+    const payRange = document.getElementById('s-pay').value.trim()
+
+    if (!jobType) { showError('Please enter a job type (e.g. "Software Engineer").'); return }
+
+    if (currentProvider === 'anthropic') {
+      const apiKey = document.getElementById('api-key-input').value.trim()
+      if (!apiKey) { showError('Add your Anthropic API key in Settings first.'); toggleSettings(); return }
+    } else {
+      const braveKey = document.getElementById('brave-key-input').value.trim()
+      if (!braveKey) { showError('Add your Brave Search API key in Settings first.'); toggleSettings(); return }
+    }
+
+    // Reset UI
+    hide('error-state'); hide('results-section')
+    show('loading-state')
+    document.getElementById('search-btn').disabled = true
+    searchResults = []; addedResultIds = new Set()
+
+    const isOllama = currentProvider === 'ollama'
+    document.getElementById('loading-msg').textContent = isOllama
+      ? 'Searching the web and processing with local AI...'
+      : 'Claude is searching the web for open roles...'
+    document.getElementById('loading-sub').textContent = isOllama
+      ? 'Depends on your hardware — usually 20–60 seconds'
+      : 'Usually 10–20 seconds with Haiku'
+
+    const connected = getConnectedPlatforms()
+    if (connected.length > 0) {
+      document.getElementById('loading-msg').textContent = `Searching ${connected.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(', ')} with your account…`
+      document.getElementById('loading-sub').textContent = 'Fetching authenticated results — usually 20–40 seconds'
+    }
+
+    const params = {
+      jobType, location, payRange,
+      level:              document.getElementById('s-level').value,
+      empType:            document.getElementById('s-emptype').value,
+      datePosted:         document.getElementById('s-date').value,
+      techStack:          document.getElementById('s-stack').value.trim(),
+      benefits:           getSelectedBenefits(),
+      provider:           currentProvider,
+      apiKey:             document.getElementById('api-key-input').value.trim(),
+      anthropicModel:     document.getElementById('anthropic-model').value,
+      ollamaModel:        document.getElementById('ollama-model').value.trim() || 'llama3.2',
+      braveKey:           document.getElementById('brave-key-input').value.trim(),
+      connectedPlatforms: connected
+    }
+
+    try {
+      const result = await window.electronAPI.searchJobs(params)
+      hide('loading-state')
+      document.getElementById('search-btn').disabled = false
+
+      if (!result.success) { showError(result.error || 'Search failed. Please try again.'); return }
+
+      searchResults = result.jobs; addedResultIds = new Set()
+      document.getElementById('results-title').textContent = `Found ${searchResults.length} Jobs`
+      document.getElementById('results-sub').textContent   = `for "${jobType}"${location ? ` in ${location}` : ''}`
+      show('results-section'); renderResults()
+
+    } catch (err) {
+      hide('loading-state')
+      document.getElementById('search-btn').disabled = false
+      showError('Unexpected error: ' + (err.message || err))
+    }
+  }
+
+  function addResultToList(index, btn) {
+    const job = searchResults[index]
+    if (!job || addedResultIds.has(index)) return
+    addedResultIds.add(index)
+
+    state.available.push({
+      id: uid(), company: job.company, role: job.role,
+      location: job.location || '', worktype: job.worktype || 'onsite',
+      salary: job.salary || '', url: job.url || '', notes: '',
+      addedAt: new Date().toISOString()
+    })
+    save(); render()
+
+    btn.textContent = '✓ Added'
+    btn.classList.add('added')
+    btn.disabled = true
+  }
+
+  function addAllResults() {
+    searchResults.forEach((_, i) => {
+      if (!addedResultIds.has(i)) {
+        const job = searchResults[i]
+        addedResultIds.add(i)
+        state.available.push({
+          id: uid(), company: job.company, role: job.role,
+          location: job.location || '', worktype: job.worktype || 'onsite',
+          salary: job.salary || '', url: job.url || '', notes: '',
+          addedAt: new Date().toISOString()
+        })
+      }
+    })
+    save(); render(); renderResults()
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('error-state')
+    el.textContent = '⚠️ ' + msg
+    el.classList.add('visible')
+  }
+
+  function show(id) { document.getElementById(id).classList.add('visible') }
+  function hide(id) { document.getElementById(id).classList.remove('visible') }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  function esc(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2) }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : '' }
+  function statusLabel(s) {
+    return { applied:'Applied', screening:'Phone Screen', interview:'Interview',
+             offer:'Offer 🎉', rejected:'Rejected', ghosted:'Ghosted' }[s] || s
+  }
+  function openURL(e, url) {
+    e && e.stopPropagation()
+    if (window.electronAPI) window.electronAPI.openURL(url)
+    else window.open(url, '_blank')
+  }
+  function openExtURL(url) { openURL(null, url) }
+
+  function toggleBenefit(btn) { btn.classList.toggle('active') }
+
+  function getSelectedBenefits() {
+    return [...document.querySelectorAll('.benefit-chip.active')].map(b => b.dataset.val)
+  }
+
+  // ── Modals ────────────────────────────────────────────────────────────────
+  function openModal(id)  { document.getElementById(id).classList.add('open') }
+  function closeModal(id) { document.getElementById(id).classList.remove('open') }
+  document.querySelectorAll('.overlay').forEach(el =>
+    el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open') })
+  )
+
+  // ── Add Job (manual) ──────────────────────────────────────────────────────
+  function openAddJobModal() {
+    ['add-company','add-role','add-location','add-url','add-notes'].forEach(id =>
+      document.getElementById(id).value = ''
+    )
+    document.getElementById('add-worktype').value = 'remote'
+    openModal('add-modal')
+  }
+
+  function addJob() {
+    const company = document.getElementById('add-company').value.trim()
+    const role    = document.getElementById('add-role').value.trim()
+    if (!company || !role) { alert('Company and role are required.'); return }
+    state.available.push({
+      id: uid(), company, role,
+      location: document.getElementById('add-location').value.trim(),
+      worktype: document.getElementById('add-worktype').value,
+      salary: '', url: document.getElementById('add-url').value.trim(),
+      notes: document.getElementById('add-notes').value.trim(),
+      addedAt: new Date().toISOString()
+    })
+    save(); render(); closeModal('add-modal')
+  }
+
+  // ── Action modal ──────────────────────────────────────────────────────────
+  function openActionModal(id) {
+    activeJobId = id
+    const job = state.available.find(j => j.id === id)
+    if (!job) return
+    document.getElementById('action-company').textContent = job.company
+    document.getElementById('action-role').textContent    = job.role
+    const viewBtn = document.getElementById('action-view-btn')
+    viewBtn.style.display = job.url ? '' : 'none'
+    openModal('action-modal')
+  }
+
+  function openActiveJobURL() {
+    const job = state.available.find(j => j.id === activeJobId)
+    if (job && job.url) openURL(null, job.url)
+  }
+
+  function chooseAction(action) {
+    if (action === 'applied') {
+      closeModal('action-modal'); moveToApplied(activeJobId)
+    } else if (action === 'skipped') {
+      closeModal('action-modal')
+      const job = state.available.find(j => j.id === activeJobId)
+      document.getElementById('skip-subtitle').textContent = `${job.company} — ${job.role}`
+      document.getElementById('skip-notes').value = ''
+      openModal('skip-modal')
+    } else if (action === 'delete') {
+      state.available = state.available.filter(j => j.id !== activeJobId)
+      save(); render(); closeModal('action-modal')
+    }
+  }
+
+  function moveToApplied(id) {
+    const idx = state.available.findIndex(j => j.id === id)
+    if (idx === -1) return
+    const job = state.available.splice(idx, 1)[0]
+    state.applied.unshift({ ...job, status: 'applied',
+      dateApplied: new Date().toISOString().slice(0,10), notes: job.notes || '' })
+    save(); render()
+    editAppliedId = job.id
+    populateAppliedModal(job.id)
+    switchTab('applied')
+    openModal('applied-modal')
+  }
+
+  // ── Skip ──────────────────────────────────────────────────────────────────
+  function confirmSkip() {
+    state.available = state.available.filter(j => j.id !== activeJobId)
+    save(); render(); closeModal('skip-modal')
+  }
+
+  // ── Applied modal ─────────────────────────────────────────────────────────
+  function openAppliedModal(id) { editAppliedId = id; populateAppliedModal(id); openModal('applied-modal') }
+
+  function populateAppliedModal(id) {
+    const job = state.applied.find(j => j.id === id)
+    if (!job) return
+    document.getElementById('ap-company').textContent = job.company
+    document.getElementById('ap-role').textContent    = job.role
+    document.getElementById('ap-status').value        = job.status || 'applied'
+    document.getElementById('ap-date').value          = job.dateApplied || ''
+    document.getElementById('ap-notes').value         = job.notes || ''
+  }
+
+  function saveApplied() {
+    const job = state.applied.find(j => j.id === editAppliedId)
+    if (!job) return
+    job.status      = document.getElementById('ap-status').value
+    job.dateApplied = document.getElementById('ap-date').value
+    job.notes       = document.getElementById('ap-notes').value.trim()
+    save(); render(); closeModal('applied-modal')
+  }
+
+  function removeApplied() {
+    if (!confirm('Remove this job from your applied list?')) return
+    state.applied = state.applied.filter(j => j.id !== editAppliedId)
+    save(); render(); closeModal('applied-modal')
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  load()
+</script>
+</body>
+</html>

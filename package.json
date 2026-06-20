@@ -1,0 +1,34 @@
+{
+  "name": "hiretrack",
+  "version": "1.0.0",
+  "description": "Search and record application for full time jobs",
+  "license": "ISC",
+  "author": "Ben Eschman",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac"
+  },
+  "build": {
+    "appId": "com.beneschman.hiretrack",
+    "productName": "HireTrack",
+    "mac": {
+      "icon": "icon.png",
+      "category": "public.app-category.productivity"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "icon.png",
+      "node_modules/**"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^42.4.1",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.105.0"
+  }
+}
